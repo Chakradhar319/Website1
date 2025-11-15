@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Live Life Stats — 50 year lifespan</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--muted:#9aa4b2;--accent:#60a5fa}
+    *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,Arial}
+    body{margin:0;background:linear-gradient(180deg,#071021 0%,#0b1220 100%);color:#e6eef8;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .wrap{width:980px;max-width:100%;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border-radius:12px;padding:20px;box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+    h1{font-size:18px;margin:0}
+    .controls{display:flex;gap:8px;align-items:center}
+    input,select{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.04);color:inherit;padding:8px 10px;border-radius:8px}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+    .label{font-size:12px;color:var(--muted);margin-bottom:6px}
+    .value{font-size:20px;font-weight:600}
+    .big{grid-column:span 4;padding:16px;display:flex;gap:16px;align-items:center}
+    .big .left{flex:1}
+    .big .right{width:320px}
+    .progress{height:12px;background:rgba(255,255,255,0.05);border-radius:999px;overflow:hidden}
+    .bar{height:100%;background:linear-gradient(90deg,var(--accent),#7dd3fc);width:0%}
+    footer{margin-top:12px;color:var(--muted);font-size:13px}
+    @media(max-width:880px){.grid{grid-template-columns:repeat(2,1fr)} .big .right{width:40%}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Live Life Stats (single file) — updates every second</h1>
+      <div class="controls">
+        <label style="font-size:12px;color:var(--muted)">Birthdate</label>
+        <input id="dob" type="date" value="2006-06-26" />
+        <label style="font-size:12px;color:var(--muted)">Lifespan (years)</label>
+        <input id="lifespan" type="number" min="1" value="50" style="width:80px" />
+        <button id="reset">Reset</button>
+      </div>
+    </header>
+
+    <div class="big card">
+      <div class="left">
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div style="min-width:160px">
+            <div class="label">Current age</div>
+            <div class="value" id="age">—</div>
+          </div>
+          <div style="min-width:160px">
+            <div class="label">Years left</div>
+            <div class="value" id="yearsLeft">—</div>
+          </div>
+          <div style="min-width:160px">
+            <div class="label">Days lived</div>
+            <div class="value" id="daysLived">—</div>
+          </div>
+          <div style="min-width:160px">
+            <div class="label">Days left</div>
+            <div class="value" id="daysLeft">—</div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="label">Life progress</div>
+          <div class="progress" aria-hidden><div id="bar" class="bar"></div></div>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap">
+          <div class="card" style="min-width:180px">
+            <div class="label">Winters enjoyed</div>
+            <div class="value" id="wintersDone">—</div>
+          </div>
+          <div class="card" style="min-width:180px">
+            <div class="label">Winters left</div>
+            <div class="value" id="wintersLeft">—</div>
+          </div>
+          <div class="card" style="min-width:180px">
+            <div class="label">Total winters</div>
+            <div class="value" id="wintersTotal">—</div>
+          </div>
+
+          <div class="card" style="min-width:180px">
+            <div class="label">Seasons experienced</div>
+            <div class="value" id="seasonsDone">—</div>
+          </div>
+          <div class="card" style="min-width:180px">
+            <div class="label">Seasons left</div>
+            <div class="value" id="seasonsLeft">—</div>
+          </div>
+          <div class="card" style="min-width:180px">
+            <div class="label">Total seasons</div>
+            <div class="value" id="seasonsTotal">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="label">Live clock (local)</div>
+        <div class="card" style="padding:12px;margin-top:6px">
+          <div id="clock" style="font-size:20px;font-weight:700">—</div>
+          <div style="color:var(--muted);margin-top:6px;font-size:13px">Years · Months · Days · Hours · Minutes · Seconds (live)</div>
+        </div>
+
+        <div style="margin-top:10px">
+          <div class="label">Exact countdown to end of assumed life</div>
+          <div class="card" style="padding:12px;margin-top:6px">
+            <div id="countdown" style="font-size:16px;font-weight:600">—</div>
+            <div style="color:var(--muted);margin-top:6px;font-size:12px">This updates every second and uses the DOB & lifespan above.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:12px">
+      <div class="card">
+        <div class="label">Total days (approx)</div>
+        <div class="value" id="totalDays">—</div>
+      </div>
+
+      <div class="card">
+        <div class="label">Total hours (approx)</div>
+        <div class="value" id="totalHours">—</div>
+      </div>
+
+      <div class="card">
+        <div class="label">Hours lived</div>
+        <div class="value" id="hoursLived">—</div>
+      </div>
+
+      <div class="card">
+        <div class="label">Hours left</div>
+        <div class="value" id="hoursLeft">—</div>
+      </div>
+    </div>
+
+    <footer>
+      Tip: change the birthdate or lifespan to see instant updates. The page computes approximate days by using 365.25 for leap-year averaging.
+    </footer>
+  </div>
+
+  <script>
+    // Utility helpers
+    const qs = s => document.querySelector(s);
+    const dobInput = qs('#dob');
+    const lifespanInput = qs('#lifespan');
+    const resetBtn = qs('#reset');
+
+    function parseDateFromInput(){
+      const v = dobInput.value; // yyyy-mm-dd
+      return new Date(v + 'T00:00:00');
+    }
+
+    function clamp(n, min, max){return Math.max(min, Math.min(max, n));}
+
+    function updateAll(){
+      const now = new Date();
+      const dob = parseDateFromInput();
+      const lifespanYears = Math.max(1, Number(lifespanInput.value) || 50);
+
+      // milliseconds
+      const msLived = now - dob;
+      const daysLived = Math.floor(msLived / (1000*60*60*24));
+
+      // age in years with decimals
+      const msPerYear = 365.25 * 24*60*60*1000;
+      const ageYears = msLived / msPerYear;
+      const ageDisplay = ageYears.toFixed(6);
+
+      // years left
+      const yearsLeft = Math.max(0, lifespanYears - ageYears);
+
+      // total days/hours approximate
+      const totalDays = Math.round(lifespanYears * 365.25);
+      const totalHours = Math.round(totalDays * 24);
+
+      const daysLeft = Math.max(0, Math.round(totalDays - daysLived));
+
+      // winters = years (floor for enjoyed)
+      const wintersDone = Math.floor(ageYears);
+      const wintersTotal = Math.round(lifespanYears);
+      const wintersLeft = Math.max(0, wintersTotal - wintersDone);
+
+      // seasons (4 per year)
+      const seasonsDone = Math.floor(ageYears * 4);
+      const seasonsTotal = Math.round(lifespanYears * 4);
+      const seasonsLeft = Math.max(0, seasonsTotal - seasonsDone);
+
+      // hours lived/left approx
+      const hoursLived = Math.floor(msLived / (1000*60*60));
+      const hoursLeft = Math.max(0, totalHours - hoursLived);
+
+      // progress percent
+      const progress = clamp((ageYears / lifespanYears) * 100, 0, 100);
+
+      // countdown to assumed death date
+      const deathDate = new Date(dob.getTime() + lifespanYears * msPerYear);
+      let msToDeath = deathDate - now;
+      if(msToDeath < 0) msToDeath = 0;
+
+      // breakdown into Y M D H M S (approx months as 30.44d)
+      const sec = Math.floor(msToDeath/1000)%60;
+      const min = Math.floor(msToDeath/(1000*60))%60;
+      const hrs = Math.floor(msToDeath/(1000*60*60))%24;
+      const days = Math.floor(msToDeath/(1000*60*60*24));
+      const yearsRemaining = Math.floor(days / 365.25);
+      const monthsRemaining = Math.floor((days % 365.25) / 30.44);
+      const daysRemainder = Math.floor((days % 365.25) - monthsRemaining * 30.44);
+
+      // update DOM
+      qs('#age').textContent = ageDisplay + ' yrs';
+      qs('#yearsLeft').textContent = yearsLeft.toFixed(6) + ' yrs';
+      qs('#daysLived').textContent = daysLived.toLocaleString();
+      qs('#daysLeft').textContent = daysLeft.toLocaleString();
+      qs('#bar').style.width = progress + '%';
+
+      qs('#wintersDone').textContent = wintersDone;
+      qs('#wintersLeft').textContent = wintersLeft;
+      qs('#wintersTotal').textContent = wintersTotal;
+
+      qs('#seasonsDone').textContent = seasonsDone;
+      qs('#seasonsLeft').textContent = seasonsLeft;
+      qs('#seasonsTotal').textContent = seasonsTotal;
+
+      qs('#totalDays').textContent = totalDays.toLocaleString();
+      qs('#totalHours').textContent = totalHours.toLocaleString();
+      qs('#hoursLived').textContent = hoursLived.toLocaleString();
+      qs('#hoursLeft').textContent = hoursLeft.toLocaleString();
+
+      qs('#clock').textContent = now.toLocaleString();
+
+      qs('#countdown').textContent = `${yearsRemaining} yrs, ${monthsRemaining} mos, ${daysRemainder} days, ${hrs} hrs, ${min} min, ${sec} sec`;
+    }
+
+    // initial + interval
+    updateAll();
+    const t = setInterval(updateAll, 1000);
+
+    // handlers
+    resetBtn.addEventListener('click', ()=>{
+      dobInput.value = '2006-06-26';
+      lifespanInput.value = 50;
+      updateAll();
+    });
+
+    dobInput.addEventListener('change', updateAll);
+    lifespanInput.addEventListener('input', updateAll);
+
+    // keyboard enter on inputs
+    dobInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') updateAll(); });
+    lifespanInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') updateAll(); });
+  </script>
+</body>
+</html>
